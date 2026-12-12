@@ -1,14 +1,38 @@
 ﻿import re
 import uuid
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from .models import Book, JournalEntry, UserBook
 from .services import search_books
 
 
-@login_required
+def about(request):
+    return render(request, "books/about.html")
+
+
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect("dashboard")
+    else:
+        form = UserCreationForm()
+
+    return render(request, "registration/signup.html", {"form": form})
+
+
 def dashboard(request):
+    if not request.user.is_authenticated:
+        return redirect("about")
+
     user_books = UserBook.objects.filter(user=request.user).select_related("book")
     context = {
         "reading_list": user_books.filter(shelf=UserBook.Shelf.READING),

@@ -1,25 +1,192 @@
-﻿<!DOCTYPE html>
+﻿{% load static %}
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login - Book Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f7f5f0; color: #1c1917; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 1rem; }
-    .box { background: #fff; border: 1px solid #e4dfd5; border-radius: 14px; padding: 2rem; width: 100%; max-width: 380px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
-    h2 { font-family: Georgia, serif; margin-top: 0; }
-    input { width: 100%; padding: 0.55rem 0.7rem; margin-top: 0.25rem; border: 1px solid #e4dfd5; border-radius: 8px; box-sizing: border-box; }
-    button { width: 100%; padding: 0.6rem; background: #3a0ca3; color: #fff; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 0.5rem; }
+    :root {
+      --bg-image: url("{% static 'books/meadow-light.jpg' %}");
+      --bg-overlay: rgba(255, 255, 255, 0.08);
+      --glass: rgba(255, 255, 255, 0.56);
+      --glass-strong: rgba(255, 255, 255, 0.68);
+      --input-bg: rgba(255, 255, 255, 0.72);
+      --border: rgba(255, 255, 255, 0.72);
+      --text: #102019;
+      --muted: #2d4239;
+      --btn-bg: #15803d;
+      --btn-hover: #166534;
+      --nav-btn-bg: rgba(255, 255, 255, 0.62);
+      --nav-btn-hover: rgba(255, 255, 255, 0.85);
+      --nav-btn-text: #102019;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    }
+    [data-theme="dark"] {
+      --bg-image: url("{% static 'books/meadow-dark.jpg' %}");
+      --bg-overlay: rgba(8, 12, 24, 0.24);
+      --glass: rgba(15, 21, 38, 0.54);
+      --glass-strong: rgba(18, 25, 45, 0.66);
+      --input-bg: rgba(18, 25, 45, 0.72);
+      --border: rgba(255, 255, 255, 0.18);
+      --text: #f5f7fc;
+      --muted: #c2c9dc;
+      --btn-bg: #1c2952;
+      --btn-hover: #26386e;
+      --nav-btn-bg: #1c2952;
+      --nav-btn-hover: #26386e;
+      --nav-btn-text: #f5f7fc;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text);
+      margin: 0;
+      padding: 0 1rem 2.5rem;
+      min-height: 100vh;
+    }
+    header.mini-nav {
+      position: sticky;
+      top: 1rem;
+      z-index: 20;
+      max-width: 560px;
+      margin: 1rem auto 1.75rem;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      cursor: pointer;
+      padding: 0.35rem 0.75rem;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--nav-btn-bg);
+      color: var(--nav-btn-text);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .nav-pill:hover { background: var(--nav-btn-hover); }
+    .center-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 95px);
+    }
+    .box {
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: var(--shadow);
+    }
+    h2 { font-family: 'Newsreader', Georgia, serif; font-size: 1.7rem; margin: 0 0 0.25rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.25rem; }
+    form p { margin: 0 0 0.9rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.25rem; }
+    input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--input-bg);
+      color: var(--text);
+      font: inherit;
+    }
+    ul.errorlist { font-size: 0.8rem; color: #dc2626; font-weight: 500; padding-left: 1.1rem; margin: 0.3rem 0 0; }
+    button.submit-btn {
+      width: 100%;
+      padding: 0.65rem;
+      background: var(--btn-bg);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.4rem;
+    }
+    button.submit-btn:hover { background: var(--btn-hover); }
+    .switch-link { text-align: center; font-size: 0.88rem; color: var(--muted); margin: 1.1rem 0 0; }
+    .switch-link a { color: var(--text); font-weight: 600; text-decoration: underline; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>Book Journal</h2>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">Log in</button>
-    </form>
+  <header class="mini-nav">
+    <a href="{% url 'about' %}" class="brand">Book Journal</a>
+    <div class="nav-actions">
+      <a href="{% url 'about' %}" class="nav-pill">About</a>
+      <a href="{% url 'signup' %}" class="nav-pill">Sign Up</a>
+      <button type="button" id="themeToggle" class="nav-pill">Theme</button>
+    </div>
+  </header>
+
+  <div class="center-wrap">
+    <div class="box">
+      <h2>Book Journal</h2>
+      <p class="subtitle">Welcome back to your reading shelves.</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="submit-btn">Log in</button>
+      </form>
+      <p class="switch-link">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+    </div>
   </div>
+
+  <script>
+    (function() {
+      const saved = localStorage.getItem('bj-theme');
+      if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      const btn = document.getElementById('themeToggle');
+      if (btn) {
+        btn.addEventListener('click', function() {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          if (isDark) {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.setItem('bj-theme', 'light');
+          } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('bj-theme', 'dark');
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

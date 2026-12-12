@@ -1,0 +1,212 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Journal - What It Is &amp; How It Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-image: url("{% static 'books/meadow-light.jpg' %}");
+      --bg-overlay: rgba(255, 255, 255, 0.08);
+      --glass: rgba(255, 255, 255, 0.48);
+      --glass-strong: rgba(255, 255, 255, 0.62);
+      --border: rgba(255, 255, 255, 0.68);
+      --text: #102019;
+      --muted: #2d4239;
+      --btn-bg: rgba(255, 255, 255, 0.58);
+      --btn-hover: rgba(255, 255, 255, 0.82);
+      --btn-text: #102019;
+      --cta-bg: #15803d;
+      --cta-hover: #166534;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+    [data-theme="dark"] {
+      --bg-image: url("{% static 'books/meadow-dark.jpg' %}");
+      --bg-overlay: rgba(8, 12, 24, 0.24);
+      --glass: rgba(15, 21, 38, 0.48);
+      --glass-strong: rgba(18, 25, 45, 0.62);
+      --border: rgba(255, 255, 255, 0.18);
+      --text: #f5f7fc;
+      --muted: #c2c9dc;
+      --btn-bg: #1c2952;
+      --btn-hover: #26386e;
+      --btn-text: #f5f7fc;
+      --cta-bg: #1c2952;
+      --cta-hover: #26386e;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text);
+      margin: 0;
+      padding: 0 1.25rem 4rem;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    h1, h2, h3, .brand { font-family: 'Newsreader', Georgia, serif; }
+    header.mini-nav {
+      position: sticky;
+      top: 1rem;
+      z-index: 20;
+      max-width: 640px;
+      margin: 1rem auto 2rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 20px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .brand { font-size: 1.25rem; font-weight: 600; color: var(--text); text-decoration: none; }
+    .nav-group { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .btn, button {
+      cursor: pointer;
+      padding: 0.42rem 0.85rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn:hover, button:hover { background: var(--btn-hover); }
+    .btn.cta { background: var(--cta-bg); color: #ffffff; font-weight: 600; }
+    .btn.cta:hover { background: var(--cta-hover); }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    .hero {
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 { font-size: 2.15rem; line-height: 1.2; margin: 0 0 0.65rem; }
+    .hero p { color: var(--muted); font-size: 1rem; margin: 0 0 1.35rem; max-width: 68ch; }
+    .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .section-title { font-size: 1.45rem; margin: 1.75rem 0 0.85rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.1rem;
+    }
+    .feature-card {
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .feature-card h3 { margin: 0 0 0.35rem; font-size: 1.2rem; }
+    .feature-card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .step-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="mini-nav">
+    <a href="{% url 'about' %}" class="brand">Book Journal</a>
+    <div class="nav-group">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn cta">My Shelves</a>
+      {% else %}
+        <a href="{% url 'signup' %}" class="btn cta">Sign Up</a>
+        <a href="{% url 'login' %}" class="btn">Log In</a>
+      {% endif %}
+      <button type="button" id="themeToggle">Theme</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>What Book Journal Is</h1>
+      <p>
+        Book Journal is a personal reading tracker and note-taking workspace built with Django. Instead of just keeping a plain list of titles, it connects what you read with what you think&mdash;letting you track page progress, pause or revisit books without guilt, anchor notes to pages or chapters, publish selected reflections as public blog posts, and export your notes as Markdown.
+      </p>
+      <div class="actions">
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="btn cta">Go to My Shelves</a>
+        {% else %}
+          <a href="{% url 'signup' %}" class="btn cta">Create Account &mdash; Sign Up</a>
+          <a href="{% url 'login' %}" class="btn">Log In</a>
+        {% endif %}
+      </div>
+    </section>
+
+    <h2 class="section-title">How It Works</h2>
+    <section class="grid-2">
+      <div class="feature-card">
+        <span class="step-badge">Step 1 &middot; Discover</span>
+        <h3>Search or Add Manually</h3>
+        <p>Look up books via Google Books search (with covers, page counts, and ISBNs) or add any book manually, then place it on <strong>Reading</strong>, <strong>Want to Read</strong>, or <strong>Read Before</strong>.</p>
+      </div>
+      <div class="feature-card">
+        <span class="step-badge">Step 2 &middot; Track</span>
+        <h3>Update Pages, Ratings &amp; Pauses</h3>
+        <p>Log your current page on your active reads, add a 1&ndash;5 rating, and toggle <strong>Paused / Dropped mid-way</strong> whenever you step away from a book.</p>
+      </div>
+      <div class="feature-card">
+        <span class="step-badge">Step 3 &middot; Write</span>
+        <h3>Anchor Notes by Page or Chapter</h3>
+        <p>Write entries categorized as <strong>Reflection</strong>, <strong>Quote</strong>, <strong>Takeaway</strong>, or <strong>Review</strong>, complete with a page or chapter reference and inline editing.</p>
+      </div>
+      <div class="feature-card">
+        <span class="step-badge">Step 4 &middot; Share &amp; Export</span>
+        <h3>Publish Links or Export Markdown</h3>
+        <p>Mark any note as <strong>Public</strong> to get a clean shareable blog post with reading time and one-click copy, or export all notes for a book as a <code>.md</code> file.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function() {
+      const saved = localStorage.getItem('bj-theme');
+      if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      const btn = document.getElementById('themeToggle');
+      if (btn) {
+        btn.addEventListener('click', function() {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          if (isDark) {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.setItem('bj-theme', 'light');
+          } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('bj-theme', 'dark');
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
