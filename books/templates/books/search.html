@@ -1,0 +1,80 @@
+﻿{% extends "books/base.html" %}
+{% block title %}Add Book - Book Journal{% endblock %}
+{% block content %}
+<div style="max-width:780px; margin:0 auto;">
+  <h2 style="margin-top:0;">Find a Book</h2>
+  <form method="get" class="card" style="display:flex; gap:0.75rem; align-items:center;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by book title, author, or ISBN..." style="margin:0; flex:1;">
+    <button type="submit">Search</button>
+  </form>
+
+  {% if query and not results %}
+    <div class="card empty-state">No matches found for "{{ query }}". You can add it manually below.</div>
+  {% endif %}
+
+  {% for b in results %}
+    <div class="card" style="display:flex; gap:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+      <div class="book-row" style="flex:1; min-width:240px;">
+        {% if b.cover_url %}
+          <img src="{{ b.cover_url }}" alt="" class="cover">
+        {% else %}
+          <div class="cover-placeholder">{{ b.title|slice:":1" }}</div>
+        {% endif %}
+        <div>
+          <strong style="font-size:1.02rem;">{{ b.title }}</strong>
+          {% if b.first_publish_year %}<span class="meta">({{ b.first_publish_year }})</span>{% endif %}
+          {% if b.existing_shelf %}
+            <span class="badge badge-public" style="margin-left:0.35rem;">On {{ b.existing_shelf }}</span>
+          {% endif %}
+          <div class="meta">{{ b.authors|default:"Unknown author" }}</div>
+          <div class="meta">
+            {% if b.page_count %}{{ b.page_count }} pages{% endif %}
+            {% if b.page_count and b.isbn %} &middot; {% endif %}
+            {% if b.isbn %}ISBN: {{ b.isbn }}{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <form method="post" style="display:flex; gap:0.5rem; align-items:center; margin:0;">
+        {% csrf_token %}
+        <input type="hidden" name="external_id" value="{{ b.external_id }}">
+        <input type="hidden" name="title" value="{{ b.title }}">
+        <input type="hidden" name="authors" value="{{ b.authors }}">
+        <input type="hidden" name="cover_url" value="{{ b.cover_url }}">
+        <input type="hidden" name="page_count" value="{{ b.page_count|default:'' }}">
+        <select name="shelf" style="width:auto; margin:0;">
+          <option value="want_to_read">Want to Read</option>
+          <option value="reading">Reading</option>
+          <option value="read_before">Read Before</option>
+        </select>
+        <button type="submit">{% if b.existing_shelf %}Move{% else %}Add{% endif %}</button>
+      </form>
+    </div>
+  {% endfor %}
+
+  <hr class="section-divider">
+  <h3>Or Add a Book Manually</h3>
+  <form method="post" class="card">
+    {% csrf_token %}
+    <label>Book Title</label>
+    <input type="text" name="title" placeholder="e.g. The Brothers Karamazov" required>
+    <label>Author(s)</label>
+    <input type="text" name="authors" placeholder="e.g. Fyodor Dostoevsky">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.85rem;">
+      <div>
+        <label>Total Pages (optional)</label>
+        <input type="number" name="page_count" placeholder="e.g. 796">
+      </div>
+      <div>
+        <label>Shelf</label>
+        <select name="shelf">
+          <option value="want_to_read">Want to Read</option>
+          <option value="reading">Reading</option>
+          <option value="read_before">Read Before</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit">Save Book</button>
+  </form>
+</div>
+{% endblock %}

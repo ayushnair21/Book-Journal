@@ -1,0 +1,114 @@
+﻿{% extends "books/base.html" %}
+{% block title %}My Shelves - Book Journal{% endblock %}
+{% block content %}
+<div class="grid-3">
+  <section class="shelf-col">
+    <div class="shelf-header">
+      <h3>Reading</h3>
+      <span class="count-pill">{{ reading_list.count }}</span>
+    </div>
+    {% for ub in reading_list %}
+      <div class="card book-card">
+        <div class="book-row">
+          {% if ub.book.cover_url %}
+            <img src="{{ ub.book.cover_url }}" alt="" class="cover">
+          {% else %}
+            <div class="cover-placeholder">{{ ub.book.title|slice:":1" }}</div>
+          {% endif %}
+          <div style="flex:1; min-width:0;">
+            <a href="{% url 'book_detail' ub.book.id %}" class="book-title">{{ ub.book.title }}</a>
+            <div class="meta">{{ ub.book.authors|default:"Unknown author" }}</div>
+            {% if ub.is_paused %}<span class="badge">Paused / Dropped</span>{% endif %}
+            {% if ub.current_page %}
+              <div class="meta">Page {{ ub.current_page }}{% if ub.book.page_count %} of {{ ub.book.page_count }}{% endif %}</div>
+              {% if ub.book.page_count %}
+                <div class="progress-wrap">
+                  <div class="progress-fill" style="width: {% widthratio ub.current_page ub.book.page_count 100 %}%; max-width: 100%;"></div>
+                </div>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty-state">No books currently in progress.</div>
+    {% endfor %}
+  </section>
+
+  <section class="shelf-col">
+    <div class="shelf-header">
+      <h3>Want to Read</h3>
+      <span class="count-pill">{{ want_to_read_list.count }}</span>
+    </div>
+    {% for ub in want_to_read_list %}
+      <div class="card book-card">
+        <div class="book-row">
+          {% if ub.book.cover_url %}
+            <img src="{{ ub.book.cover_url }}" alt="" class="cover">
+          {% else %}
+            <div class="cover-placeholder">{{ ub.book.title|slice:":1" }}</div>
+          {% endif %}
+          <div style="flex:1; min-width:0;">
+            <a href="{% url 'book_detail' ub.book.id %}" class="book-title">{{ ub.book.title }}</a>
+            <div class="meta">{{ ub.book.authors|default:"Unknown author" }}</div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty-state">Your wishlist is empty. Click + Add Book to save titles.</div>
+    {% endfor %}
+  </section>
+
+  <section class="shelf-col">
+    <div class="shelf-header">
+      <h3>Read Before</h3>
+      <span class="count-pill">{{ read_before_list.count }}</span>
+    </div>
+    {% for ub in read_before_list %}
+      <div class="card book-card">
+        <div class="book-row">
+          {% if ub.book.cover_url %}
+            <img src="{{ ub.book.cover_url }}" alt="" class="cover">
+          {% else %}
+            <div class="cover-placeholder">{{ ub.book.title|slice:":1" }}</div>
+          {% endif %}
+          <div style="flex:1; min-width:0;">
+            <a href="{% url 'book_detail' ub.book.id %}" class="book-title">{{ ub.book.title }}</a>
+            <div class="meta">{{ ub.book.authors|default:"Unknown author" }}</div>
+            {% if ub.rating %}<div class="meta">Rating: {{ ub.rating }} / 5</div>{% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty-state">Finished books will appear here.</div>
+    {% endfor %}
+  </section>
+</div>
+
+<hr class="section-divider">
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+  <h2 style="margin:0;">Recent Journal &amp; Blog Entries</h2>
+</div>
+
+{% for entry in recent_entries %}
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+      <div>
+        <strong style="font-size:1.05rem;">{{ entry.title|default:"Journal Note" }}</strong>
+        <span class="meta"> &mdash; on <a href="{% url 'book_detail' entry.book.id %}" style="color:var(--accent); font-weight:500;">{{ entry.book.title }}</a></span>
+      </div>
+      <div>
+        {% if entry.is_public %}
+          <span class="badge badge-public">Public Blog</span>
+          <a href="{% url 'public_post' entry.id %}" target="_blank" class="meta" style="margin-left:0.4rem; text-decoration:underline;">View Post</a>
+        {% endif %}
+      </div>
+    </div>
+    <p style="margin:0.65rem 0 0.4rem;">{{ entry.content|truncatewords:40 }}</p>
+    <div class="meta">{{ entry.created_at|date:"M d, Y" }}</div>
+  </div>
+{% empty %}
+  <div class="card empty-state">Click any book on your shelves to write your first note or blog post.</div>
+{% endfor %}
+{% endblock %}

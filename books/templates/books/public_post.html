@@ -1,0 +1,36 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ entry.title|default:entry.book.title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Newsreader', Georgia, serif; background: #faf9f6; color: #1c1917; max-width: 680px; margin: 3.5rem auto; padding: 0 1.25rem; line-height: 1.8; font-size: 1.12rem; }
+    .meta { font-family: 'Inter', sans-serif; font-size: 0.85rem; color: #6b665f; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    h1 { font-size: 2.2rem; line-height: 1.2; margin: 0.65rem 0 0.25rem; }
+    hr { border: 0; border-top: 1px solid #e4dfd5; margin: 1.75rem 0; }
+    button { font-family: 'Inter', sans-serif; font-size: 0.82rem; padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid #d6d0c4; background: #fff; color: #1c1917; cursor: pointer; }
+    button:hover { background: #f1ede4; }
+  </style>
+</head>
+<body>
+  <div class="meta">
+    <span>{{ entry.get_note_type_display }}{% if entry.page_reference %} &middot; {{ entry.page_reference }}{% endif %} &middot; {{ read_minutes }} min read &middot; {{ entry.created_at|date:"M d, Y" }}</span>
+    <button type="button" id="copyLinkBtn">Copy Link</button>
+  </div>
+  <h1>{{ entry.title|default:entry.book.title }}</h1>
+  <p style="font-style:italic; color:#57534e; margin-top:0;">Book: {{ entry.book.title }}{% if entry.book.authors %} by {{ entry.book.authors }}{% endif %}</p>
+  <hr>
+  <div style="white-space: pre-line;">{{ entry.content }}</div>
+  <script>
+    document.getElementById("copyLinkBtn").addEventListener("click", function() {
+      navigator.clipboard.writeText(window.location.href).then(function() {
+        document.getElementById("copyLinkBtn").textContent = "Copied!";
+      });
+    });
+  </script>
+</body>
+</html>

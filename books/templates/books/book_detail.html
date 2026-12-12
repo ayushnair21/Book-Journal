@@ -1,0 +1,147 @@
+﻿{% extends "books/base.html" %}
+{% block title %}{{ book.title }} - Book Journal{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+  <a href="{% url 'dashboard' %}" class="meta" style="text-decoration:none;">&larr; Back to My Shelves</a>
+  <a href="{% url 'export_book_markdown' book.id %}" class="btn">Export Notes (.md)</a>
+</div>
+
+<div style="display:grid; grid-template-columns: minmax(280px, 340px) 1fr; gap:1.5rem; align-items:start;">
+  <aside class="card">
+    <div style="display:flex; gap:1rem; align-items:flex-start; margin-bottom:1rem;">
+      {% if book.cover_url %}
+        <img src="{{ book.cover_url }}" alt="" style="width:84px; height:124px; border-radius:8px; object-fit:cover; border:1px solid var(--border);">
+      {% else %}
+        <div class="cover-placeholder" style="width:84px; height:124px; font-size:1.75rem;">{{ book.title|slice:":1" }}</div>
+      {% endif %}
+      <div>
+        <h2 style="margin:0 0 0.25rem; font-size:1.35rem; line-height:1.25;">{{ book.title }}</h2>
+        <div class="meta">{{ book.authors|default:"Unknown author" }}</div>
+        {% if book.page_count %}<div class="meta">{{ book.page_count }} pages</div>{% endif %}
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_shelf">
+      <label>Shelf</label>
+      <select name="shelf">
+        <option value="want_to_read" {% if user_book.shelf == "want_to_read" %}selected{% endif %}>Want to Read</option>
+        <option value="reading" {% if user_book.shelf == "reading" %}selected{% endif %}>Reading</option>
+        <option value="read_before" {% if user_book.shelf == "read_before" %}selected{% endif %}>Read Before</option>
+      </select>
+
+      <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.85rem; color:var(--text);">
+        <input type="checkbox" name="is_paused" style="width:auto; margin:0;" {% if user_book.is_paused %}checked{% endif %}>
+        Paused / Dropped mid-way
+      </label>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+        <div>
+          <label>Current Page</label>
+          <input type="number" name="current_page" value="{{ user_book.current_page }}">
+        </div>
+        <div>
+          <label>Rating (1-5)</label>
+          <input type="number" name="rating" min="1" max="5" value="{{ user_book.rating|default:'' }}">
+        </div>
+      </div>
+
+      <button type="submit" style="width:100%;">Update Status</button>
+    </form>
+
+    <form method="post" style="margin-top:0.65rem;" onsubmit="return confirm('Remove this book and all its notes from your shelves?');">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="remove_book">
+      <button type="submit" class="danger" style="width:100%;">Remove Book</button>
+    </form>
+  </aside>
+
+  <section>
+    <h3 style="margin-top:0;">Write a Journal Note or Blog Post</h3>
+    <form method="post" class="card">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_entry">
+      <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:0.75rem;">
+        <div>
+          <label>Title (optional)</label>
+          <input type="text" name="title" placeholder="Thoughts on Chapter 4...">
+        </div>
+        <div>
+          <label>Type</label>
+          <select name="note_type">
+            {% for val, label in note_types %}
+              <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>Page / Chapter</label>
+          <input type="text" name="page_reference" placeholder="Ch. 4, p. 92">
+        </div>
+      </div>
+      <label>Entry</label>
+      <textarea name="content" rows="5" placeholder="Write your reflections, favorite quotes, or review..." required></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+        <label style="display:flex; align-items:center; gap:0.5rem; margin:0; color:var(--text);">
+          <input type="checkbox" name="is_public" style="width:auto; margin:0;">
+          Make public (shareable blog link)
+        </label>
+        <button type="submit">Save Entry</button>
+      </div>
+    </form>
+
+    <h3 style="margin-top:1.75rem;">Your Entries ({{ entries.count }})</h3>
+    {% for entry in entries %}
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+          <div>
+            <strong style="font-size:1.05rem;">{{ entry.title|default:"Journal Note" }}</strong>
+            <span class="badge" style="margin-left:0.35rem;">{{ entry.get_note_type_display }}</span>
+            {% if entry.page_reference %}<span class="meta" style="display:inline; margin-left:0.35rem;">({{ entry.page_reference }})</span>{% endif %}
+            {% if entry.is_public %}
+              <span class="badge badge-public" style="margin-left:0.35rem;">Public Blog</span>
+              <a href="{% url 'public_post' entry.id %}" target="_blank" class="meta" style="margin-left:0.35rem; text-decoration:underline;">Shareable Link</a>
+            {% endif %}
+          </div>
+          <form method="post" style="margin:0;" onsubmit="return confirm('Delete this journal entry?');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_entry">
+            <input type="hidden" name="entry_id" value="{{ entry.id }}">
+            <button type="submit" class="danger" style="padding:0.25rem 0.6rem; font-size:0.8rem;">Delete</button>
+          </form>
+        </div>
+
+        <p style="white-space: pre-line; margin:0.75rem 0 0.5rem;">{{ entry.content }}</p>
+        <div class="meta">{{ entry.created_at|date:"M d, Y" }}</div>
+
+        <details>
+          <summary>Edit entry</summary>
+          <form method="post" style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid var(--border);">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="edit_entry">
+            <input type="hidden" name="entry_id" value="{{ entry.id }}">
+            <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:0.75rem;">
+              <input type="text" name="title" value="{{ entry.title }}" placeholder="Title">
+              <select name="note_type">
+                {% for val, label in note_types %}
+                  <option value="{{ val }}" {% if entry.note_type == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <input type="text" name="page_reference" value="{{ entry.page_reference }}" placeholder="Page or Chapter">
+            </div>
+            <textarea name="content" rows="4" required>{{ entry.content }}</textarea>
+            <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem; color:var(--text);">
+              <input type="checkbox" name="is_public" style="width:auto; margin:0;" {% if entry.is_public %}checked{% endif %}>
+              Public blog post
+            </label>
+            <button type="submit">Save Changes</button>
+          </form>
+        </details>
+      </div>
+    {% empty %}
+      <div class="card empty-state">No entries for this book yet.</div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
